@@ -177,6 +177,34 @@ TEST(MemInstanceTest, Limit__Pages) {
   ASSERT_FALSE(Inst6.growPage(0xFFFFFFFF));
 }
 
+TEST(MemInstanceTest, GrowDoesNotUnderflowWhenMinExceedsMax) {
+  Runtime::Instance::MemoryInstance Mem(AST::MemoryType(10, 5));
+  ASSERT_NE(Mem.getDataPtr(), nullptr);
+  EXPECT_EQ(Mem.getPageSize(), 10U);
+  EXPECT_FALSE(Mem.growPage(1));
+  EXPECT_EQ(Mem.getPageSize(), 10U);
+  EXPECT_TRUE(Mem.growPage(0));
+  ASSERT_TRUE(Mem.shrinkPage(6));
+  EXPECT_EQ(Mem.getPageSize(), 4U);
+  EXPECT_TRUE(Mem.growPage(1));
+  EXPECT_EQ(Mem.getPageSize(), 5U);
+  EXPECT_FALSE(Mem.growPage(1));
+}
+
+TEST(TableInstanceTest, GrowDoesNotUnderflowWhenMinExceedsMax) {
+  Runtime::Instance::TableInstance Table(
+      AST::TableType(TypeCode::FuncRef, 10, 5));
+  EXPECT_EQ(Table.getSize(), 10U);
+  EXPECT_FALSE(Table.growTable(1));
+  EXPECT_EQ(Table.getSize(), 10U);
+  EXPECT_TRUE(Table.growTable(0));
+  ASSERT_TRUE(Table.shrinkTable(6));
+  EXPECT_EQ(Table.getSize(), 4U);
+  EXPECT_TRUE(Table.growTable(1));
+  EXPECT_EQ(Table.getSize(), 5U);
+  EXPECT_FALSE(Table.growTable(1));
+}
+
 // ---------------------------------------------------------------------------
 // memory.copy overlap regression tests.
 //

@@ -115,17 +115,14 @@ public:
       return true;
     }
     uint64_t MaxSizeCaped = getMaxAddress(TabType.getLimit().getAddrType());
-    const uint64_t Min = TabType.getLimit().getMin();
-    assuming(MaxSizeCaped >= Min);
     if (TabType.getLimit().hasMax()) {
-      const uint64_t Max = TabType.getLimit().getMax();
-      MaxSizeCaped = std::min(Max, MaxSizeCaped);
+      MaxSizeCaped = std::min(TabType.getLimit().getMax(), MaxSizeCaped);
     }
-    if (Count > MaxSizeCaped - Min) {
+    const uint64_t Min = TabType.getLimit().getMin();
+    if (Min >= MaxSizeCaped || Count > MaxSizeCaped - Min) {
       return false;
     }
-    assuming(SizeLimit >= Min);
-    if (Count > SizeLimit - Min) {
+    if (Min >= SizeLimit || Count > SizeLimit - Min) {
       spdlog::error("Table Instance: Table grow failed, exceeded limited {} "
                     "size in configuration."sv,
                     SizeLimit);

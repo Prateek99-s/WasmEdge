@@ -127,17 +127,14 @@ public:
     }
     uint64_t MaxPageCaped =
         MemType.getLimit().is32() ? kPageLimit32 : kPageLimit64;
-    const uint64_t Min = MemType.getLimit().getMin();
-    assuming(MaxPageCaped >= Min);
     if (MemType.getLimit().hasMax()) {
-      const uint64_t Max = MemType.getLimit().getMax();
-      MaxPageCaped = std::min(Max, MaxPageCaped);
+      MaxPageCaped = std::min(MemType.getLimit().getMax(), MaxPageCaped);
     }
-    if (Count > MaxPageCaped - Min) {
+    const uint64_t Min = MemType.getLimit().getMin();
+    if (Min >= MaxPageCaped || Count > MaxPageCaped - Min) {
       return false;
     }
-    assuming(PageLimit >= Min);
-    if (Count > PageLimit - Min) {
+    if (Min >= PageLimit || Count > PageLimit - Min) {
       spdlog::error("Memory Instance: Memory grow page failed, exceeded "
                     "limited {} page size in configuration."sv,
                     PageLimit);

@@ -2783,6 +2783,19 @@ TEST(APICoreTest, Instance) {
   WasmEdge_TableInstanceDelete(TabCxt);
   EXPECT_TRUE(true);
 
+  // Table grow rejects growth when current size exceeds declared max.
+  TabLim = WasmEdge_LimitCreateWithMax(10, 5, false, false);
+  TabType = WasmEdge_TableTypeCreate(WasmEdge_ValTypeGenExternRef(), TabLim);
+  TabCxt = WasmEdge_TableInstanceCreate(TabType);
+  WasmEdge_LimitDelete(TabLim);
+  WasmEdge_TableTypeDelete(TabType);
+  ASSERT_NE(TabCxt, nullptr);
+  EXPECT_EQ(WasmEdge_TableInstanceGetSize(TabCxt), 10U);
+  EXPECT_TRUE(isErrMatch(WasmEdge_ErrCode_TableOutOfBounds,
+                         WasmEdge_TableInstanceGrow(TabCxt, 1)));
+  EXPECT_EQ(WasmEdge_TableInstanceGetSize(TabCxt), 10U);
+  WasmEdge_TableInstanceDelete(TabCxt);
+
   // Table instance create with init (nullable reference)
   TabLim = WasmEdge_LimitCreate(5, false);
   TabType = WasmEdge_TableTypeCreate(WasmEdge_ValTypeGenExternRef(), TabLim);
@@ -2982,6 +2995,19 @@ TEST(APICoreTest, Instance) {
   EXPECT_TRUE(true);
   WasmEdge_MemoryInstanceDelete(MemCxt);
   EXPECT_TRUE(true);
+
+  // Memory grow rejects growth when current size exceeds declared max.
+  MemLim = WasmEdge_LimitCreateWithMax(10, 5, false, false);
+  MemType = WasmEdge_MemoryTypeCreate(MemLim);
+  MemCxt = WasmEdge_MemoryInstanceCreate(MemType);
+  WasmEdge_LimitDelete(MemLim);
+  WasmEdge_MemoryTypeDelete(MemType);
+  ASSERT_NE(MemCxt, nullptr);
+  EXPECT_EQ(WasmEdge_MemoryInstanceGetPageSize(MemCxt), 10U);
+  EXPECT_TRUE(isErrMatch(WasmEdge_ErrCode_MemoryOutOfBounds,
+                         WasmEdge_MemoryInstanceGrowPage(MemCxt, 1)));
+  EXPECT_EQ(WasmEdge_MemoryInstanceGetPageSize(MemCxt), 10U);
+  WasmEdge_MemoryInstanceDelete(MemCxt);
 
   // Global instance
   WasmEdge_GlobalInstanceContext *GlobCCxt, *GlobVCxt;
